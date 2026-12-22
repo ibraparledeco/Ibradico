@@ -9,4 +9,4 @@ Site statique, sans installation ni compilation. Ouvrir `index.html` suffit.
 - `style.css` : l'apparence
 - `sw.js` : ouverture hors connexion
 
-La progression reste dans le navigateur de chaque appareil.
+Les mots ajoutés par l'utilisateur restent dans son navigateur.

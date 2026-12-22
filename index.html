@@ -8,14 +8,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<nav aria-label="Sections"><a href="#idee">Le mot juste</a><a href="#jour">Mot du jour</a><a href="#entrainement">S’entraîner</a><a href="#avant">Avant / après</a><a href="#atelier">Atelier</a><a href="#glossaire">Glossaire</a><a href="#moi">Ma progression</a></nav>
+<nav aria-label="Sections"><a href="#idee">Le mot juste</a><a href="#jour">Mot du jour</a><a href="#entrainement">S’entraîner</a><a href="#avant">Avant / après</a><a href="#atelier">Atelier</a><a href="#glossaire">Glossaire</a><a href="#mots">Mes mots</a></nav>
 <main>
 <section class="band" id="idee"><div class="in"><h1>Le mot juste</h1><p class="sub">Écris une idée avec des mots simples, retrouve le mot qui la dit exactement.</p>
 <div class="sheet"><label for="q">Je cherche un mot pour dire…</label><input id="q" autocomplete="off" enterkeyhint="search"><div id="chips"></div><div id="res" aria-live="polite"></div></div></div></section>
 
 <section class="band pale" id="jour"><div class="in"><div><h2>Mot du jour</h2><div class="w" id="jw"></div><p class="g" id="jg"></p><p id="serie"></p></div><div><p class="qs">Que veut dire ce mot ?</p><div class="opts" id="opts"></div><div class="rep" id="jr" aria-live="polite"></div></div></div></section>
 
-<section class="band" id="entrainement"><div class="in"><h2>S’entraîner</h2><p>Trois bonnes réponses sur un mot et il passe dans tes mots maîtrisés. Une erreur, et il revient plus souvent.</p>
+<section class="band" id="entrainement"><div class="in"><h2>S’entraîner</h2><p>Choisis un thème, une difficulté ou un exercice. Un mot raté revient plus souvent.</p>
 <div class="filtres"><div><label for="et">Thème</label><select id="et"></select></div><div><label for="en">Difficulté</label><select id="en"></select></div><div><label for="ex">Exercice</label><select id="ex"><option value="">Un peu de tout</option><option value="d">Trouver la définition</option><option value="m">Trouver le mot</option><option value="s">Trouver le synonyme</option><option value="a">Trouver l’antonyme</option><option value="p">Compléter la phrase</option></select></div></div>
 <div id="carte"><p class="qs" id="eq"></p><div class="opts" id="eo"></div><div class="rep" id="er" aria-live="polite"></div></div><p class="g" id="es"></p></div></section>
 
@@ -24,12 +24,11 @@
 <section class="band" id="atelier"><div class="in"><h2>Atelier</h2><p>Trois mots tirés au sort, un court texte qui les contient tous les trois.</p><div id="trois"></div><label for="txt">Ton texte</label><textarea id="txt" placeholder="Il était tard quand…"></textarea><div class="row"><button class="f" id="tirer">Tirer trois autres mots</button><button id="cop">Copier mon texte</button><span class="g" id="cpt" aria-live="polite"></span></div></div></section>
 
 <section class="band pale" id="glossaire"><div class="in"><h2>Glossaire</h2><p>Ouvre un mot pour voir un exemple, ses synonymes et ses antonymes.</p>
-<div class="filtres"><div class="large"><label for="f">Chercher</label><input id="f" type="search" placeholder="Un mot, une définition"></div><div><label for="gt">Thème</label><select id="gt"></select></div><div><label for="gn">Difficulté</label><select id="gn"></select></div><div><label for="gs">Suivi</label><select id="gs"><option value="">Tous les mots</option><option value="non">Pas encore maîtrisés</option><option value="oui">Maîtrisés</option><option value="rev">À revoir</option><option value="fiche">Avec origine et piège</option></select></div></div>
+<div class="filtres"><div class="large"><label for="f">Chercher</label><input id="f" type="search" placeholder="Un mot, une définition"></div><div><label for="gt">Thème</label><select id="gt"></select></div><div><label for="gn">Difficulté</label><select id="gn"></select></div></div>
 <p class="g" id="nb" aria-live="polite"></p><div id="gl"></div><button id="plus">Afficher plus de mots</button></div></section>
 
-<section class="band" id="moi"><div class="in"><h2>Ma progression</h2><p>Tout est enregistré dans ce navigateur. Pour passer du téléphone à l’ordinateur, télécharge ta sauvegarde puis ouvre-la sur l’autre appareil.</p>
-<div id="bilan"></div><div class="row"><button class="f" id="exp">Télécharger ma sauvegarde</button><button id="impb">Ouvrir une sauvegarde</button><input id="imp" type="file" accept=".json,application/json" hidden><span class="g" id="im" role="status"></span></div>
-<form id="aj"><h3>Ajouter mes mots</h3><p>Un mot par ligne, suivi de deux-points et de sa définition. Ils rejoignent aussitôt la recherche, l’atelier et l’entraînement.</p><div><label for="ls">Mes mots</label><textarea id="ls" placeholder="sérendipité : art de trouver par hasard ce qu’on ne cherchait pas"></textarea></div><div class="row"><button class="f">Ajouter au glossaire</button><span id="am" class="g" role="status"></span></div></form></div></section>
+<section class="band" id="mots"><div class="in"><h2>Ajouter mes mots</h2><p>Un mot par ligne, suivi de deux-points et de sa définition. Ils rejoignent aussitôt la recherche, l’atelier et l’entraînement. Ils restent dans ce navigateur : copie ta liste pour la garder.</p>
+<form id="aj"><div><label for="ls">Mes mots</label><textarea id="ls" placeholder="sérendipité : art de trouver par hasard ce qu’on ne cherchait pas"></textarea></div><div class="row"><button class="f">Ajouter au glossaire</button><button type="button" id="exp">Copier ma liste</button><span id="am" class="g" role="status"></span></div></form></div></section>
 </main>
 <footer class="band"><div class="in">Les définitions servent à apprendre et peuvent contenir des erreurs. En cas de doute, vérifie dans un dictionnaire.</div></footer>
 <script src="mots.js"></script><script src="app.js"></script>

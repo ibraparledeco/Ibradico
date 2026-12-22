@@ -13,22 +13,18 @@ const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i >
 
 // État enregistré dans le navigateur
 const KEY = 'le-mot-juste';
-const VIDE = () => ({mine:[], suivi:{}, serie:0, last:0, pick:'', dw:'', txt:'', trois:[], q:'changer d’avis', i:0, ls:''});
+const VIDE = () => ({mine:[], serie:0, last:0, pick:'', dw:'', txt:'', trois:[], q:'changer d’avis', i:0, ls:''});
 const valide = o => {
   const v = VIDE(); if (!o || typeof o !== 'object') return v;
   for (const k in v) if (typeof o[k] === typeof v[k] && Array.isArray(o[k]) === Array.isArray(v[k]) && o[k] !== null) v[k] = o[k];
   v.mine = v.mine.filter(w => w && typeof w.m === 'string' && typeof w.d === 'string').map(w => ({m:w.m, d:w.d, t:'M', s:[], a:[]}));
   v.trois = v.trois.filter(m => typeof m === 'string');
-  v.suivi = Object.fromEntries(Object.entries(v.suivi).filter(([, n]) => Number.isInteger(n) && n >= -1 && n <= 3));
   return v;
 };
 let S; try { S = valide(JSON.parse(localStorage.getItem(KEY))); } catch { S = VIDE(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const all = () => [...W, ...S.mine];
 const get = m => all().find(w => w.m === m);
-// suivi : -1 à revoir, 0 à 2 bonnes réponses, 3 maîtrisé
-const su = w => S.suivi[w.m] ?? 0;
-const setSu = (w, n) => { if (n) S.suivi[w.m] = n; else delete S.suivi[w.m]; save(); };
 const copy = async (t, el, ok) => { try { await navigator.clipboard.writeText(t); el.textContent = ok; } catch { el.textContent = 'Copie refusée par le navigateur.'; } };
 
 // Retrouver le mot, même accordé, dans son exemple
@@ -119,7 +115,7 @@ function find() {
   const sc = (x, v, k = 2.4) => Math.max(best(x, v.m, 2.2), best(x, v.k, k), best(x, v.s, 2), best(x, v.d, 1));
   const r = q.length ? all().map(w => { const v = idx(w); let s = 0; for (const x of q) s += sc(x, v); let p = 0; for (const x of plus) p = Math.max(p, sc(x, v, 1)); return {w, s:s + p * .8 + (s + p && w.r ? .5 : 0)}; }).filter(o => o.s > 2).sort((a, b) => b.s - a.s).slice(0, 5) : [];
   $('res').innerHTML = r.length ? r.map(({w}) => `<div class="res"><div class="w">${esc(w.m)}</div><p>${esc(w.d)}</p>${w.x || w.r ? `<p><i>${ex(w)}</i></p>` : ''}${w.f ? `<p class="g">${esc(w.f)}</p>` : w.s.length ? `<p class="g">Proche de : ${esc(w.s.join(', '))}</p>` : ''}</div>`).join('')
-    : `<p>${q.length ? 'Aucun mot de la collection ne dit encore cela. Essaie un synonyme plus simple, ou ajoute le tien dans « Ma progression ».' : 'Écris une idée : « briller », « peur », « seul »…'}</p>`;
+    : `<p>${q.length ? 'Aucun mot de la collection ne dit encore cela. Essaie un synonyme plus simple, ou ajoute le tien dans « Mes mots ».' : 'Écris une idée : « briller », « peur », « seul »…'}</p>`;
 }
 $('chips').innerHTML = ['mentir','changer d’avis','peur','trop parler','flatter','gaspiller','vieux','évident'].map(x => `<button type="button">${x}</button>`).join('');
 $('chips').onclick = e => { if (e.target.tagName === 'BUTTON') { $('q').value = S.q = e.target.textContent; save(); find(); } };
@@ -149,20 +145,20 @@ function jour() {
   $('opts').onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const bon = b.dataset.m === w.m;
-    S.serie = bon ? (S.last === n - 1 ? S.serie : 0) + 1 : 0; S.last = n; S.pick = b.dataset.m; S.dw = w.m; note(w, bon); jour(); bilan();
+    S.serie = bon ? (S.last === n - 1 ? S.serie : 0) + 1 : 0; S.last = n; S.pick = b.dataset.m; S.dw = w.m; save(); jour();
   };
 }
-function note(w, bon) { const n = su(w); setSu(w, bon ? Math.min(3, Math.max(0, n) + 1) : -1); }
 
 // 3. Entraînement
 let Q = null, bons = 0, faits = 0, dernier = '';
+const rates = new Set(); // mots ratés, oubliés à la fermeture de la page
 const types = w => ['d', 'm', w.s.length && 's', w.a.length && 'a', occ(w) && 'p'].filter(Boolean);
 function tirage() {
   const t = $('et').value, n = +$('en').value, x = $('ex').value;
   const A = all().filter(w => (!t || w.t === t) && (!n || w.n === n) && (!x || types(w).includes(x)));
   if (!A.length) { Q = null; $('eq').textContent = 'Aucun mot ne correspond à ces choix.'; $('eo').innerHTML = $('er').innerHTML = ''; return; }
-  const libre = A.filter(w => w.m !== dernier), rev = libre.filter(w => su(w) === -1), cours = libre.filter(w => su(w) > 0 && su(w) < 3), neuf = libre.filter(w => !su(w)), h = Math.random();
-  const L = [h < .35 && rev, h < .6 && cours, neuf, cours, rev, libre, A].find(l => l && l.length), w = rand(L); dernier = w.m;
+  const libre = A.filter(w => w.m !== dernier), rev = libre.filter(w => rates.has(w.m));
+  const w = rand(Math.random() < .35 && rev.length ? rev : libre.length ? libre : A); dernier = w.m;
   const k = x || rand(types(w)), D = leurres(w, all()); let q, o;
   if (k === 'd') { q = `Que veut dire <span class="w">${esc(w.m)}</span>`; o = [w, ...D.slice(0, 3)].map(y => [y.d, y === w]); }
   else if (k === 'm' || k === 'p') {
@@ -180,11 +176,11 @@ function tirage() {
 }
 $('eo').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled || !Q) return;
-  const {w, o} = Q, bon = o[b.dataset.i][1]; faits++; if (bon) bons++; note(w, bon);
+  const {w, o} = Q, bon = o[b.dataset.i][1]; faits++; if (bon) { bons++; rates.delete(w.m); } else rates.add(w.m);
   [...$('eo').children].forEach((c, i) => { c.disabled = true; c.className = o[i][1] ? 'ok' : c === b ? 'no' : ''; });
-  $('er').innerHTML = `<p><b>${bon ? su(w) === 3 ? 'Exact, mot maîtrisé.' : 'Exact.' : 'Raté, la bonne réponse est encadrée.'}</b> ${esc(w.m)} : ${esc(w.d)}</p>${fiche(w)}<button class="f" id="suiv">Question suivante</button>`;
+  $('er').innerHTML = `<p><b>${bon ? 'Exact.' : 'Raté, la bonne réponse est encadrée.'}</b> ${esc(w.m)} : ${esc(w.d)}</p>${fiche(w)}<button class="f" id="suiv">Question suivante</button>`;
   $('es').textContent = `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${faits}`;
-  $('suiv').onclick = () => { tirage(); $('eo').firstElementChild?.focus({preventScroll:true}); }; $('suiv').focus({preventScroll:true}); bilan();
+  $('suiv').onclick = () => { tirage(); $('eo').firstElementChild?.focus({preventScroll:true}); }; $('suiv').focus({preventScroll:true});
 };
 ['et', 'en', 'ex'].forEach(i => $(i).onchange = tirage);
 
@@ -211,38 +207,25 @@ $('tirer').onclick = tire; $('txt').oninput = e => { S.txt = e.target.value; sav
 
 // 6. Glossaire
 let lim = 40;
-const corps = w => `<p class="g">${esc([w.g, T[w.t], N[w.n]].filter(Boolean).join(', '))}</p>${fiche(w)}${w.r && w.x ? `<p><i>${esc(w.x)}</i></p>` : ''}${w.y ? `<p><i>${esc(w.y)}</i></p>` : ''}${w.f ? `<p>${esc(w.f)}</p>` : ''}${w.s.length || w.a.length ? `<dl>${w.s.length ? `<dt>Synonymes</dt><dd>${esc(w.s.join(', '))}</dd>` : ''}${w.a.length ? `<dt>Antonymes</dt><dd>${esc(w.a.join(', '))}</dd>` : ''}</dl>` : ''}<div class="row"><button data-k="${esc(w.m)}" aria-pressed="${su(w) === 3}">${su(w) === 3 ? 'Remettre à apprendre' : 'Je maîtrise ce mot'}</button>${w.t === 'M' ? `<button data-x="${esc(w.m)}">Retirer ce mot</button>` : ''}</div>`;
-const etat = w => su(w) === 3 ? 'maîtrisé' : su(w) === -1 ? 'à revoir' : '';
+const corps = w => `<p class="g">${esc([w.g, T[w.t], N[w.n]].filter(Boolean).join(', '))}</p>${fiche(w)}${w.r && w.x ? `<p><i>${esc(w.x)}</i></p>` : ''}${w.y ? `<p><i>${esc(w.y)}</i></p>` : ''}${w.f ? `<p>${esc(w.f)}</p>` : ''}${w.s.length || w.a.length ? `<dl>${w.s.length ? `<dt>Synonymes</dt><dd>${esc(w.s.join(', '))}</dd>` : ''}${w.a.length ? `<dt>Antonymes</dt><dd>${esc(w.a.join(', '))}</dd>` : ''}</dl>` : ''}${w.t === 'M' ? `<div class="row"><button data-x="${esc(w.m)}">Retirer ce mot</button></div>` : ''}`;
 function glo() {
-  const q = nz($('f').value.trim()), t = $('gt').value, n = +$('gn').value, s = $('gs').value;
-  const L = all().filter(w => (!t || w.t === t) && (!n || w.n === n) && (!s || (s === 'oui' ? su(w) === 3 : s === 'non' ? su(w) !== 3 : s === 'rev' ? su(w) === -1 : w.r)) && (!q || nz(w.m + ' ' + w.d + ' ' + w.s.join(' ')).includes(q)));
+  const q = nz($('f').value.trim()), t = $('gt').value, n = +$('gn').value;
+  const L = all().filter(w => (!t || w.t === t) && (!n || w.n === n) && (!q || nz(w.m + ' ' + w.d + ' ' + w.s.join(' ')).includes(q)));
   const cle = w => nz(w.m) === q ? 0 : nz(w.m).startsWith(q) ? 1 : nz(w.m).includes(q) ? 2 : 3;
   L.sort((a, b) => (q ? cle(a) - cle(b) : 0) || a.m.localeCompare(b.m, 'fr'));
   $('nb').textContent = L.length ? `${L.length} mot${L.length > 1 ? 's' : ''}` : 'Aucun mot trouvé.';
-  $('gl').innerHTML = L.slice(0, lim).map(w => `<details data-m="${esc(w.m)}"><summary><b>${esc(w.m)}</b><span class="g">${esc(w.d)}</span><span class="v">${etat(w)}</span></summary><div></div></details>`).join('');
+  $('gl').innerHTML = L.slice(0, lim).map(w => `<details data-m="${esc(w.m)}"><summary><b>${esc(w.m)}</b><span class="g">${esc(w.d)}</span></summary><div></div></details>`).join('');
   $('plus').hidden = L.length <= lim;
 }
 $('gl').addEventListener('toggle', e => { const d = e.target; if (d.open && !d.lastElementChild.innerHTML) d.lastElementChild.innerHTML = corps(get(d.dataset.m)); }, true);
 $('gl').onclick = e => {
-  const {k, x} = e.target.dataset;
-  if (k) { const w = get(k), d = e.target.closest('details'); setSu(w, su(w) === 3 ? 0 : 3); d.querySelector('.v').textContent = etat(w); d.lastElementChild.innerHTML = corps(w); d.querySelector('[data-k]').focus(); bilan(); }
-  if (x) { S.mine = S.mine.filter(w => w.m !== x); delete S.suivi[x]; save(); tout(); $('nb').textContent = `« ${x} » retiré.`; }
+  const {x} = e.target.dataset;
+  if (x) { S.mine = S.mine.filter(w => w.m !== x); save(); tout(); $('nb').textContent = `« ${x} » retiré.`; }
 };
-const reglo = () => { lim = 40; glo(); }; $('f').oninput = reglo; ['gt', 'gn', 'gs'].forEach(i => $(i).onchange = reglo); $('plus').onclick = () => { lim += 80; glo(); };
+const reglo = () => { lim = 40; glo(); }; $('f').oninput = reglo; ['gt', 'gn'].forEach(i => $(i).onchange = reglo); $('plus').onclick = () => { lim += 80; glo(); };
 
-// 7. Progression, sauvegarde, mots personnels
-function bilan() {
-  const A = all(), ok = A.filter(w => su(w) === 3).length, rv = A.filter(w => su(w) === -1).length, ec = A.filter(w => su(w) > 0 && su(w) < 3).length;
-  $('bilan').innerHTML = `<p><b>${ok}</b> mot${ok > 1 ? 's' : ''} maîtrisé${ok > 1 ? 's' : ''} sur ${A.length}</p><progress max="${A.length}" value="${ok}" aria-label="Mots maîtrisés"></progress><p class="g">${ec} en cours d’apprentissage, ${rv} à revoir</p>`;
-}
-$('exp').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'})); a.href = u; a.download = 'le-mot-juste-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); $('im').textContent = 'Sauvegarde téléchargée.'; };
-$('impb').onclick = () => $('imp').click();
-$('imp').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (!o || typeof o.suivi !== 'object' || !Array.isArray(o.mine)) throw 0; if (confirm('Remplacer la progression de cet appareil par celle du fichier ?')) { S = valide(o); save(); start(); $('im').textContent = 'Sauvegarde chargée.'; } }
-  catch { $('im').textContent = 'Ce fichier n’est pas une sauvegarde du Mot juste.'; }
-  e.target.value = '';
-};
+// 7. Mots personnels
+$('exp').onclick = () => S.mine.length ? copy(S.mine.map(w => `${w.m} : ${w.d}`).join('\n'), $('am'), 'Liste copiée.') : ($('am').textContent = 'Tu n’as pas encore ajouté de mot.');
 $('ls').oninput = e => { S.ls = e.target.value; save(); };
 $('aj').onsubmit = e => {
   e.preventDefault(); let n = 0; const bad = [];
@@ -258,7 +241,7 @@ function menus() {
   const o = Object.entries(T).filter(([k]) => k !== 'M' || S.mine.length).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   for (const i of ['et', 'gt']) { const v = $(i).value; $(i).innerHTML = '<option value="">Tous les thèmes</option>' + o; $(i).value = v; if ($(i).selectedIndex < 0) $(i).value = ''; }
 }
-function tout() { menus(); find(); jour(); ate(); glo(); bilan(); }
+function tout() { menus(); find(); jour(); ate(); glo(); }
 function start() { $('q').value = S.q; $('txt').value = S.txt; $('ls').value = S.ls; tout(); aa(); tirage(); }
 for (const i of ['en', 'gn']) $(i).innerHTML = '<option value="">Toutes</option>' + Object.entries(N).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 start();
