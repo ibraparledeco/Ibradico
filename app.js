@@ -303,13 +303,13 @@ function tout() { menus(); find(); jour(); ate(); glo(); }
 function start() { $('q').value = S.q; $('txt').value = S.txt; $('ls').value = S.ls; tout(); aa(); tirage(); }
 for (const i of ['en', 'gn']) $(i).innerHTML = '<option value="">Toutes</option>' + Object.entries(N).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 start();
-// Onglets : une seule section visible, choisie par l'adresse (#atelier…). Sans adresse, « Le mot juste ».
+// Onglets : une seule section visible, choisie par l'adresse (#atelier…). Sans adresse, « Le mot juste » suivi de sa présentation.
 const pages = [...document.querySelectorAll('main > section')], liens = [...document.querySelectorAll('nav a')];
 function onglet() {
-  const id = pages.some(x => '#' + x.id === location.hash) ? location.hash.slice(1) : 'idee';
-  pages.forEach(x => { x.hidden = x.id !== id; });
+  const h = location.hash.slice(1), id = h !== 'apropos' && pages.some(x => x.id === h) ? h : 'idee';
+  pages.forEach(x => { x.hidden = x.id !== id && !(id === 'idee' && x.id === 'apropos'); });
   liens.forEach(a => { const la = a.hash === '#' + id; if (la) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (la) document.title = id === 'idee' ? 'Le mot juste' : a.textContent + ' | Le mot juste'; });
-  scrollTo({top:0, behavior:'instant'});
+  if (h === 'apropos') $(h).scrollIntoView({behavior:'instant'}); else scrollTo({top:0, behavior:'instant'});
 }
 addEventListener('hashchange', onglet); onglet();
 
