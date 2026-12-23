@@ -1,4 +1,5 @@
-// Un mot : m mot, d définition, x exemple, y second exemple, s synonymes, a antonymes, t thème, g nature, n difficulté (1 à 4),
+// Un mot : m mot, d définition, x exemple, y second exemple, s synonymes, a antonymes, t thème du glossaire, g nature, n difficulté (1 à 4),
+// c thèmes d'emploi d'après la phrase d'exemple (E économie, F finance, B entreprise, A administratif, G géopolitique, K général),
 // idees idées simples que le mot peut remplacer, z définition absente des tableaux d'origine.
 // Fiche enrichie : e étymologie, p phrase plate, r phrase relevée, f piège.
 (() => {
@@ -14,7 +15,7 @@ const mix = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i >
 
 // État enregistré dans le navigateur
 const KEY = 'le-mot-juste';
-const VIDE = () => ({mine:[], serie:0, last:0, pick:'', dw:'', txt:'', trois:[], q:'changer d’avis', i:0, ls:''});
+const VIDE = () => ({mine:[], serie:0, last:0, pick:'', dw:'', txt:'', trois:[], q:'changer d’avis', i:0, ls:'', th:'E'});
 const valide = o => {
   const v = VIDE(); if (!o || typeof o !== 'object') return v;
   for (const k in v) if (typeof o[k] === typeof v[k] && Array.isArray(o[k]) === Array.isArray(v[k]) && o[k] !== null) v[k] = o[k];
@@ -44,7 +45,8 @@ function occ(w) {
   }
   cache.set(w, r); return r;
 }
-const ex = w => { if (w.r) return hi(w.r); const o = occ(w); return o ? esc(w.x.slice(0, o[0])) + '<mark>' + esc(w.x.slice(...o)) + '</mark>' + esc(w.x.slice(o[1])) : esc(w.x || ''); };
+const exo = w => { const o = occ(w); return o ? esc(w.x.slice(0, o[0])) + '<mark>' + esc(w.x.slice(...o)) + '</mark>' + esc(w.x.slice(o[1])) : esc(w.x || ''); };
+const ex = w => w.r ? hi(w.r) : exo(w);
 
 // 1. Recherche par idée : idees, mot et synonymes d'abord. Les exemples et les pièges ne sont jamais lus.
 // La définition ne sert qu'en dernier recours, quand rien d'autre ne répond.
@@ -158,7 +160,7 @@ $('eo').onclick = e => {
 ['et', 'en', 'ex'].forEach(i => $(i).onchange = tirage);
 
 // 4. Avant / après
-const R = W.filter(w => w.r);
+const R = mix(W.filter(w => w.r), rnd(1931));
 function aa(d = 0) {
   S.i = ((S.i + d) % R.length + R.length) % R.length; const w = R[S.i];
   $('aa').innerHTML = `<div class="a">Avant<q>${esc(w.p)}</q></div><div class="b">Après<q>${hi(w.r)}</q></div>`;
@@ -282,7 +284,21 @@ $('gl').onclick = e => {
 };
 const reglo = () => { lim = 40; glo(); }; $('f').oninput = reglo; ['gt', 'gn'].forEach(i => $(i).onchange = reglo); $('plus').onclick = () => { lim += 80; glo(); };
 
-// 7. Mots personnels
+// 7. Par thème : le mot dans une phrase du domaine
+const TH = {E:'Économie', F:'Finance', B:'Entreprise', A:'Administratif', G:'Géopolitique', K:'Général'};
+let limT = 30;
+function themes() {
+  if (!TH[S.th]) S.th = 'E';
+  $('tt').innerHTML = Object.entries(TH).map(([k, v]) => `<button type="button" data-t="${k}" aria-pressed="${k === S.th}">${v} <span>${W.filter(w => w.c.includes(k)).length}</span></button>`).join('');
+  const q = nz($('tf').value.trim()), L = W.filter(w => w.c.includes(S.th) && (!q || nz(w.m + ' ' + w.d + ' ' + w.s.join(' ')).includes(q)));
+  $('tn').textContent = L.length ? `${TH[S.th]} : ${L.length} mot${L.length > 1 ? 's' : ''}` : `Aucun mot trouvé dans « ${TH[S.th]} ».`;
+  $('tl').innerHTML = L.slice(0, limT).map(w => `<article><div><h3>${esc(w.m)}</h3><p class="g">${esc(w.g || '')}</p></div><div><p>${esc(w.d)}</p><p class="phrase">${w.x ? exo(w) : ex(w)}</p>${w.s.length ? `<p class="g">Synonymes : ${esc(w.s.join(', '))}</p>` : ''}${w.a.length ? `<p class="g">Antonymes : ${esc(w.a.join(', '))}</p>` : ''}</div></article>`).join('');
+  $('tp').hidden = L.length <= limT;
+}
+$('tt').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.th = b.dataset.t; limT = 30; save(); themes(); $('tt').querySelector('[aria-pressed=true]').focus(); };
+$('tf').oninput = () => { limT = 30; themes(); }; $('tp').onclick = () => { limT += 60; themes(); };
+
+// 8. Mots personnels
 $('exp').onclick = () => S.mine.length ? copy(S.mine.map(w => `${w.m} : ${w.d}${w.idees.length ? ' | ' + w.idees.join(', ') : ''}`).join('\n'), $('am'), 'Liste copiée.') : ($('am').textContent = 'Tu n’as pas encore ajouté de mot.');
 $('ls').oninput = e => { S.ls = e.target.value; save(); };
 $('aj').onsubmit = e => {
@@ -300,7 +316,7 @@ function menus() {
   for (const i of ['et', 'gt']) { const v = $(i).value; $(i).innerHTML = '<option value="">Tous les thèmes</option>' + o; $(i).value = v; if ($(i).selectedIndex < 0) $(i).value = ''; }
 }
 function tout() { menus(); find(); jour(); ate(); glo(); }
-function start() { $('q').value = S.q; $('txt').value = S.txt; $('ls').value = S.ls; tout(); aa(); tirage(); }
+function start() { $('q').value = S.q; $('txt').value = S.txt; $('ls').value = S.ls; tout(); aa(); tirage(); themes(); }
 for (const i of ['en', 'gn']) $(i).innerHTML = '<option value="">Toutes</option>' + Object.entries(N).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 start();
 // Onglets : une seule section visible, choisie par l'adresse (#atelier…). Sans adresse, « Le mot juste ».

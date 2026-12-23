@@ -7,9 +7,9 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
-<nav aria-label="Sections"><a href="#idee" aria-current="page">Le mot juste</a><a href="#jour">Mot du jour</a><a href="#entrainement">S’entraîner</a><a href="#avant">Avant / après</a><a href="#atelier">Atelier</a><a href="#glossaire">Glossaire</a><a href="#mots">Mes mots</a></nav>
+<nav aria-label="Sections"><a href="#idee" aria-current="page">Le mot juste</a><a href="#jour">Mot du jour</a><a href="#entrainement">S’entraîner</a><a href="#themes">Par thème</a><a href="#avant">Avant / après</a><a href="#atelier">Atelier</a><a href="#glossaire">Glossaire</a><a href="#mots">Mes mots</a></nav>
 <main>
 <section class="band" id="idee"><div class="in"><h1>Le mot juste</h1><p class="sub">Écris une idée avec des mots simples, retrouve le mot qui la dit exactement.</p>
 <p class="credit">Site créé et géré par <b>Ibrahim Belhaouta</b></p>
@@ -20,6 +20,9 @@
 <section class="band" id="entrainement" hidden><div class="in"><h2>S’entraîner</h2><p>Choisis un thème, une difficulté ou un exercice. Un mot raté revient plus souvent.</p>
 <div class="filtres"><div><label for="et">Thème</label><select id="et"></select></div><div><label for="en">Difficulté</label><select id="en"></select></div><div><label for="ex">Exercice</label><select id="ex"><option value="">Un peu de tout</option><option value="d">Trouver la définition</option><option value="m">Trouver le mot</option><option value="s">Trouver le synonyme</option><option value="a">Trouver l’antonyme</option><option value="p">Compléter la phrase</option></select></div></div>
 <div id="carte"><p class="qs" id="eq"></p><div class="opts" id="eo"></div><div class="rep" id="er" aria-live="polite"></div></div><p class="g" id="es"></p></div></section>
+
+<section class="band" id="themes" hidden><div class="in"><h2>Par thème</h2><p>Choisis un domaine : chaque mot y apparaît dans une phrase de ce domaine. Un même mot peut servir dans deux thèmes.</p>
+<div id="tt" class="row" role="group" aria-label="Thèmes"></div><label for="tf">Chercher dans ce thème</label><input id="tf" type="search" placeholder="Un mot, une définition"><p class="g" id="tn" aria-live="polite"></p><div id="tl"></div><button id="tp">Afficher plus de mots</button></div></section>
 
 <section class="band pale" id="avant" hidden><div class="in"><h2>Avant / après</h2><p>La même phrase, plate puis relevée. Et le cas où le mot tomberait à côté.</p><div id="aa"></div><p id="ri"></p><div class="row"><button id="prev">Précédent</button><button id="next" class="f">Phrase suivante</button><span class="g" id="pos"></span></div></div></section>
 
@@ -33,5 +36,5 @@
 <form id="aj"><div><label for="ls">Mes mots</label><textarea id="ls" placeholder="sérendipité : art de trouver par hasard ce qu’on ne cherchait pas | hasard heureux, trouver par chance"></textarea></div><div class="row"><button class="f">Ajouter au glossaire</button><button type="button" id="exp">Copier ma liste</button><span id="am" class="g" role="status"></span></div></form></div></section>
 </main>
 <footer class="band"><div class="in"><p>Site créé et géré par <b>Ibrahim Belhaouta</b></p>Les définitions servent à apprendre et peuvent contenir des erreurs. En cas de doute, vérifie dans un dictionnaire.</div></footer>
-<script src="mots.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="mots.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>
