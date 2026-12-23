@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le mot juste</title>
-<meta name="description" content="Plus de 1 300 mots et expressions pour enrichir son français : recherche par idée, mot du jour, entraînement, atelier d’écriture et glossaire.">
+<meta name="description" content="Plus de 1 300 mots et expressions pour enrichir son français : mot du jour, entraînement, atelier d’écriture et glossaire.">
 <meta name="author" content="Ibrahim Belhaouta">
 <meta name="theme-color" content="#4a2fa8">
 <link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head><body>
 <nav aria-label="Sections"><a href="#idee" aria-current="page">Accueil</a><a href="#jour">Mot du jour</a><a href="#entrainement">S’entraîner</a><a href="#avant">Avant / après</a><a href="#atelier">Atelier</a><a href="#glossaire">Glossaire</a><a href="#mots">Mes mots</a></nav>
 <main>
-<section class="band" id="idee"><div class="in"><p class="sub">Un site éducatif et gratuit pour enrichir son vocabulaire et mieux communiquer. Écris une idée avec des mots simples, retrouve le mot qui la dit exactement.</p>
+<section class="band" id="idee"><div class="in"><p class="sub">Un site éducatif et gratuit pour enrichir son vocabulaire et mieux communiquer.</p>
 <p class="credit">Site créé et géré par <b>Ibrahim Belhaouta</b></p>
-<div class="sheet"><label for="q">Je cherche un mot pour dire…</label><input id="q" autocomplete="off" enterkeyhint="search"><div id="chips"></div><div id="res" aria-live="polite"></div></div></div></section>
+</div></section>
 
 <section class="band" id="apropos"><div class="in"><h2>Pourquoi ce site</h2><p>Aider chacun à améliorer son vocabulaire.</p>
 <div class="texte"><p>Ce site a un but éducatif. Le vocabulaire compte beaucoup dans la communication : avec le mot juste, on se fait mieux comprendre, on évite les malentendus et on défend mieux ses idées.</p>
@@ -22,7 +22,7 @@
 <p>Je m’appelle Ibrahim Belhaouta. Tous les mots présents ici viennent de mes lectures : la presse, par exemple <cite>Les Échos</cite> et <cite>Le Monde</cite>, mais aussi des livres. Quand je croise un mot que je ne connais pas, ou une expression qui dit les choses mieux que je ne l’aurais fait, je la relève.</p>
 <p>Au fil du temps, ces relevés ont rempli des tableaux entiers : plus de 1 300 mots et expressions. J’ai créé ce site pour les retrouver, les réviser et m’en servir vraiment, et pour les partager avec ceux qui veulent progresser.</p>
 <h3>Comment apprendre ici</h3>
-<p>Lire un mot ne suffit pas pour le retenir. Il faut le retrouver au bon moment, le comprendre dans une phrase, puis l’employer. La recherche part donc d’une idée simple pour mener au mot juste, l’entraînement aide à le mémoriser et l’atelier invite à l’écrire.</p></div></div></section>
+<p>Lire un mot ne suffit pas pour le retenir. Il faut le retrouver au bon moment, le comprendre dans une phrase, puis l’employer. L’entraînement aide à le mémoriser, et l’atelier invite à l’écrire.</p></div></div></section>
 
 <section class="band pale" id="jour" hidden><div class="in"><div><h2>Mot du jour</h2><div class="w" id="jw"></div><p class="g" id="jg"></p><p id="serie"></p></div><div><p class="qs">Que veut dire ce mot ?</p><div class="opts" id="opts"></div><div class="rep" id="jr" aria-live="polite"></div></div></div></section>
 
@@ -38,9 +38,9 @@
 <div class="filtres"><div class="large"><label for="f">Chercher</label><input id="f" type="search" placeholder="Un mot, une définition"></div><div><label for="gt">Thème</label><select id="gt"></select></div><div><label for="gn">Difficulté</label><select id="gn"></select></div></div>
 <p class="g" id="nb" aria-live="polite"></p><div id="gl"></div><button id="plus">Afficher plus de mots</button></div></section>
 
-<section class="band" id="mots" hidden><div class="in"><h2>Ajouter mes mots</h2><p>Un mot par ligne, suivi de deux-points et de sa définition. Tu peux ajouter une barre | puis des idées simples, pour le retrouver dans la recherche. Ils rejoignent aussitôt la recherche, l’atelier et l’entraînement. Ils restent dans ce navigateur : copie ta liste pour la garder.</p>
-<form id="aj"><div><label for="ls">Mes mots</label><textarea id="ls" placeholder="sérendipité : art de trouver par hasard ce qu’on ne cherchait pas | hasard heureux, trouver par chance"></textarea></div><div class="row"><button class="f">Ajouter au glossaire</button><button type="button" id="exp">Copier ma liste</button><span id="am" class="g" role="status"></span></div></form></div></section>
+<section class="band" id="mots" hidden><div class="in"><h2>Ajouter mes mots</h2><p>Un mot par ligne, suivi de deux-points et de sa définition. Ils rejoignent aussitôt l’atelier et l’entraînement. Ils restent dans ce navigateur : copie ta liste pour la garder.</p>
+<form id="aj"><div><label for="ls">Mes mots</label><textarea id="ls" placeholder="sérendipité : art de trouver par hasard ce qu’on ne cherchait pas"></textarea></div><div class="row"><button class="f">Ajouter au glossaire</button><button type="button" id="exp">Copier ma liste</button><span id="am" class="g" role="status"></span></div></form></div></section>
 </main>
 <footer class="band"><div class="in"><p>Site créé et géré par <b>Ibrahim Belhaouta</b></p>Les définitions servent à apprendre et peuvent contenir des erreurs. En cas de doute, vérifie dans un dictionnaire.</div></footer>
-<script src="mots.js?v=8"></script><script src="app.js?v=8"></script>
+<script src="mots.js?v=9"></script><script src="app.js?v=9"></script>
 </body></html>
