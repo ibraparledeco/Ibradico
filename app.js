@@ -303,5 +303,15 @@ function tout() { menus(); find(); jour(); ate(); glo(); }
 function start() { $('q').value = S.q; $('txt').value = S.txt; $('ls').value = S.ls; tout(); aa(); tirage(); }
 for (const i of ['en', 'gn']) $(i).innerHTML = '<option value="">Toutes</option>' + Object.entries(N).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 start();
+// Onglets : une seule section visible, choisie par l'adresse (#atelier…). Sans adresse, « Le mot juste ».
+const pages = [...document.querySelectorAll('main > section')], liens = [...document.querySelectorAll('nav a')];
+function onglet() {
+  const id = pages.some(x => '#' + x.id === location.hash) ? location.hash.slice(1) : 'idee';
+  pages.forEach(x => { x.hidden = x.id !== id; });
+  liens.forEach(a => { const la = a.hash === '#' + id; if (la) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (la) document.title = id === 'idee' ? 'Le mot juste' : a.textContent + ' | Le mot juste'; });
+  scrollTo({top:0, behavior:'instant'});
+}
+addEventListener('hashchange', onglet); onglet();
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
